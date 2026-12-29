@@ -1,4 +1,4 @@
-# Shot — スクリーンショットと編集
+# scet — スクリーンショットと編集（Shot）
 
 Shottr の代わりに使う、自作の macOS メニューバーアプリです。
 画面収録という強い権限を外のアプリに渡さずに済むよう、中身をすべて自分で読める形で作っています。
@@ -40,8 +40,8 @@ Shottr の機能を一通り入れています（アップロード・GIF を除
 必要なもの: macOS 14 以降、Xcode（またはコマンドラインツール）の Swift 5.10 以降。
 
 ```bash
-git clone https://github.com/naotama2002/shot.git
-cd shot
+git clone https://github.com/naotama2002/scet.git
+cd scet
 swift test                         # 中核部分のテスト
 INSTALL=1 ./scripts/build-app.sh   # ビルドして ~/Applications に入れて起動
 ```

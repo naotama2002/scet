@@ -1,4 +1,4 @@
-# Shot 開発メモ（Claude 向け）
+# scet（アプリ名 Shot）開発メモ（Claude 向け）
 
 自作の macOS スクリーンショット＋編集アプリ。Shottr の代わり。Linear の TSU-166。
 
