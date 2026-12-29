@@ -1,0 +1,47 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 外部通信のコードがないか確認
+        run: ./scripts/check-no-network.sh
+
+      - name: Xcode の版
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+          swift --version
+
+      - name: エラーを注釈として出す
+        run: echo "::add-matcher::.github/swift-matcher.json"
+
+      - name: ビルド
+        run: swift build -c release 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+
+      - name: テスト
+        run: swift test 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
+
+      - name: アプリにまとめる（アドホック署名）
+        run: ./scripts/build-app.sh
+
+      - name: ログを残す
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            build.log
+            test.log
+          if-no-files-found: ignore
