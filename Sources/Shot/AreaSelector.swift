@@ -23,7 +23,7 @@ enum SelectionMode {
 
     var hint: String {
         switch self {
-        case .image: return "ドラッグで範囲　クリックでウィンドウ　Space: ウィンドウを選ぶ　Z: 拡大　⇧: 正方形　⌥を押したまま離す: 調整　F: 画面全体　Esc: やめる"
+        case .image: return "ドラッグで範囲　クリックでウィンドウ　Space: ウィンドウを選ぶ　Z: 拡大　⇧: 正方形　⌥を押したまま離す: 調整（矢印・⌘矢印・[ ]）　F: 画面全体　Esc: やめる"
         case .window: return "撮るウィンドウをクリック　Space: 範囲で選ぶ　Esc: やめる"
         case .text: return "文字を読み取る範囲をドラッグ　Z: 拡大　Esc: やめる"
         case .scroll: return "スクロールして撮る範囲をドラッグ　Z: 拡大　Esc: やめる"
@@ -598,6 +598,14 @@ final class OverlayView: NSView {
     override func keyDown(with event: NSEvent) {
         let shift = event.modifierFlags.contains(.shift)
         let option = event.modifierFlags.contains(.option)
+        // [ ]: 四方に広げる・縮める（⇧ で10画素）。配列の違いがあるので文字で見る。
+        let chars = event.charactersIgnoringModifiers ?? ""
+        if chars == "]" || chars == "[" || chars == "}" || chars == "{" {
+            let sign: CGFloat = (chars == "]" || chars == "}") ? 1 : -1
+            grow(by: sign * (shift ? 10 : 1) / scale)
+            needsDisplay = true
+            return
+        }
         switch event.keyCode {
         case 53:  // esc: 拡大中なら拡大をやめ、そうでなければ撮影をやめる
             if zoomAnchor != nil {
@@ -634,8 +642,8 @@ final class OverlayView: NSView {
                 confirm()
                 return
             }
-        case 123, 124, 125, 126:  // 矢印
-            nudge(keyCode: event.keyCode, step: (shift ? 10 : 1) / scale, resize: option)
+        case 123, 124, 125, 126:  // 矢印: 動かす、⌘+矢印: 大きさ（⇧ で10画素）
+            nudge(keyCode: event.keyCode, step: (shift ? 10 : 1) / scale, resize: event.modifierFlags.contains(.command) || option)
         default:
             super.keyDown(with: event)
             return
@@ -681,6 +689,14 @@ final class OverlayView: NSView {
             r = r.offsetBy(dx: dx, dy: dy)
         }
         selection = r.intersection(bounds)
+        adjusting = true
+    }
+
+    private func grow(by d: CGFloat) {
+        guard let r = selection, r.width > 0 else { return }
+        let g = r.insetBy(dx: -d, dy: -d)
+        guard g.width >= 1 / scale, g.height >= 1 / scale else { return }
+        selection = g.intersection(bounds)
         adjusting = true
     }
 

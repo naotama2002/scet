@@ -122,9 +122,11 @@ enum Renderer {
                 path.addRoundedRect(in: r, cornerWidth: radius, cornerHeight: radius)
             }
         }
+        // 暗さは 1〜9（magnification に入れている）。いちばん暗いものに合わせる。
+        let level = spots.map { min(max($0.magnification, 1), 9) }.max() ?? 5
         ctx.saveGState()
         ctx.addPath(path)
-        ctx.setFillColor(NSColor.black.withAlphaComponent(0.5).cgColor)
+        ctx.setFillColor(NSColor.black.withAlphaComponent(0.1 + 0.08 * level).cgColor)
         ctx.fillPath(using: .evenOdd)
         ctx.restoreGState()
     }

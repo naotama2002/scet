@@ -700,6 +700,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         default:
             break
         }
+        if handleShottrKeys(event, mods: mods) { return }
         if mods.isEmpty || mods == .shift, let ch = event.charactersIgnoringModifiers?.lowercased().first {
             if let tool = Tool.allCases.first(where: { $0.key == ch }) {
                 document.tool = tool
@@ -715,6 +716,76 @@ final class CanvasView: NSView, NSTextFieldDelegate {
             spaceHeld = false
             updateCursor()
         }
+    }
+
+    private var typedNumber = ""
+    private var typedAt = Date.distantPast
+
+    /// Shottr と同じ1文字の操作。扱ったら true。
+    private func handleShottrKeys(_ event: NSEvent, mods: NSEvent.ModifierFlags) -> Bool {
+        let chars = event.charactersIgnoringModifiers ?? ""
+        // ⇧+ / ⇧-: 拡大・縮小（JIS 配列では ⇧- が「=」になる）
+        if mods == .shift {
+            if chars == "+" { zoomIn(); return true }
+            if chars == "_" || chars == "=" { zoomOut(); return true }
+        }
+        guard mods.isEmpty else { return false }
+        if event.keyCode == 48 {  // tab: カーソルの下の色をコピー
+            if let p = hover { pickColor(at: p, asSecond: false) }
+            return true
+        }
+        if let digit = Int(chars), chars.count == 1, let a = document.selected {
+            switch a.kind {
+            case .spotlight:
+                // 1〜9: 暗さ
+                guard digit >= 1 else { return true }
+                var b = a
+                b.magnification = Double(digit)
+                document.update(b)
+                return true
+            case .step:
+                // 0〜99: 番号（続けて打つと2桁）
+                let now = Date()
+                typedNumber = now.timeIntervalSince(typedAt) < 1 && typedNumber.count == 1 ? typedNumber + chars : chars
+                typedAt = now
+                var b = a
+                b.number = Int(typedNumber) ?? digit
+                document.update(b)
+                return true
+            default:
+                break
+            }
+        }
+        if document.region != nil, chars == "q" || chars == "w" {
+            zoomToRegionCorner(topLeft: chars == "q")
+            return true
+        }
+        return false
+    }
+
+    /// 囲んだ範囲を画面いっぱいに表示する（⌘2）。
+    func zoomToRegion() {
+        guard let r = document.region, r.width > 0, r.height > 0 else { return }
+        let avail = bounds.insetBy(dx: 40, dy: 40)
+        let z = min(avail.width / r.width, avail.height / r.height)
+        setZoom(z, around: CGPoint(x: bounds.midX, y: bounds.midY))
+        let v = toView(CGPoint(x: r.midX, y: r.midY))
+        origin.x += bounds.midX - v.x
+        origin.y += bounds.midY - v.y
+        reposition()
+        needsDisplay = true
+    }
+
+    /// 囲んだ範囲の左上（Q）・右下（W）の角を大きく表示する。
+    private func zoomToRegionCorner(topLeft: Bool) {
+        guard let r = document.region else { return }
+        let corner = topLeft ? CGPoint(x: r.minX, y: r.minY) : CGPoint(x: r.maxX, y: r.maxY)
+        setZoom(max(zoom, 8 / document.pixelsPerPoint), around: CGPoint(x: bounds.midX, y: bounds.midY))
+        let v = toView(corner)
+        origin.x += bounds.midX - v.x
+        origin.y += bounds.midY - v.y
+        reposition()
+        needsDisplay = true
     }
 
     private func moveSelection(keyCode: UInt16, step: CGFloat) {
@@ -743,14 +814,15 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         case ("s", [.command, .shift]): controller.saveAs()
         case ("p", [.command]): controller.printImage()
         case ("p", [.command, .option]): controller.pin()
-        case ("t", [.command]): controller.recognizeText()
+        case ("o", [.command]), ("t", [.command]): controller.recognizeText()
         case ("r", [.command]): controller.rotate()
         case ("w", [.command]): window?.performClose(nil)
         case ("=", _), ("+", _), (";", _): zoomIn()
         case ("-", _): zoomOut()
-        case ("0", [.command]): fit()
-        case ("1", [.command]): actualSize()
-        case ("c", [.command]): controller.copyImage()
+        case ("0", [.command]): actualSize()
+        case ("1", [.command]): fit()
+        case ("2", [.command]): zoomToRegion()
+        case ("c", [.command]), ("c", [.command, .shift]): controller.copyImage()
         case ("v", [.command]): controller.pasteImage()
         case ("z", [.command]): document.undo(); contentChanged()
         case ("z", [.command, .shift]): document.redo(); contentChanged()
