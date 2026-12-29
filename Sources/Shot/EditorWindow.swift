@@ -4,17 +4,17 @@ import ShotCore
 
 /// 編集画面のウィンドウ。
 final class EditorWindowController: NSWindowController, NSWindowDelegate {
-    let document: EditorDocument
+    let shotDocument: EditorDocument
     let canvas: CanvasView
     private unowned let app: AppDelegate
 
     init(document: EditorDocument, app: AppDelegate) {
-        self.document = document
+        self.shotDocument = document
         self.app = app
         self.canvas = CanvasView(document: document)
 
         let screen = NSScreen.underMouse?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
-        let imageSize = CGSize(width: CGFloat(document.image.width) / document.pixelsPerPoint, height: CGFloat(document.image.height) / document.pixelsPerPoint)
+        let imageSize = CGSize(width: CGFloat(shotDocument.image.width) / shotDocument.pixelsPerPoint, height: CGFloat(shotDocument.image.height) / shotDocument.pixelsPerPoint)
         let width = min(max(imageSize.width + 80, 760), screen.width * 0.9)
         let height = min(max(imageSize.height + 140, 480), screen.height * 0.9)
         let window = NSWindow(
@@ -49,7 +49,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         canvas.finishTextEditing()
-        app.recent.saveState(document.state, id: document.id)
+        app.recent.saveState(shotDocument.state, id: shotDocument.id)
         app.editorClosed(self)
     }
 
@@ -57,24 +57,24 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
 
     private func rendered() -> CGImage? {
         canvas.finishTextEditing()
-        guard let image = document.render() else {
+        guard let image = shotDocument.render() else {
             HUD.show("画像を作れませんでした")
             return nil
         }
-        app.recent.saveState(document.state, id: document.id)
+        app.recent.saveState(shotDocument.state, id: shotDocument.id)
         return image
     }
 
-    func copy() {
+    func copyImage() {
         guard let image = rendered() else { return }
-        Exporter.copy(image, pixelsPerPoint: document.outputPixelsPerPoint)
+        Exporter.copy(image, pixelsPerPoint: shotDocument.outputPixelsPerPoint)
         HUD.show("コピーしました")
         if settings.closeEditorAfterCopy { window?.close() }
     }
 
     func save() {
         guard let image = rendered() else { return }
-        if let url = Exporter.save(image, pixelsPerPoint: document.outputPixelsPerPoint, settings: settings) {
+        if let url = Exporter.save(image, pixelsPerPoint: shotDocument.outputPixelsPerPoint, settings: settings) {
             HUD.show("保存しました: \(url.lastPathComponent)")
             if settings.closeEditorAfterSave { window?.close() }
         }
@@ -82,24 +82,24 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
 
     func saveAs() {
         guard let image = rendered() else { return }
-        Exporter.saveAs(image, pixelsPerPoint: document.outputPixelsPerPoint, settings: settings, window: window)
+        Exporter.saveAs(image, pixelsPerPoint: shotDocument.outputPixelsPerPoint, settings: settings, window: window)
     }
 
     func printImage() {
         guard let image = rendered() else { return }
-        Exporter.print(image, pixelsPerPoint: document.outputPixelsPerPoint)
+        Exporter.print(image, pixelsPerPoint: shotDocument.outputPixelsPerPoint)
     }
 
     func pin() {
         guard let image = rendered() else { return }
-        app.pin(image, pixelsPerPoint: document.outputPixelsPerPoint, at: nil)
+        app.pin(image, pixelsPerPoint: shotDocument.outputPixelsPerPoint, at: nil)
     }
 
     /// ドラッグで渡すファイル。
     func dragFileURL() -> URL? {
         guard let image = rendered() else { return nil }
         let name = FilenameTemplate.make(template: settings.filenameTemplate, date: Date())
-        return ImageUtils.temporaryFile(image, pixelsPerPoint: document.outputPixelsPerPoint, name: name)
+        return ImageUtils.temporaryFile(image, pixelsPerPoint: shotDocument.outputPixelsPerPoint, name: name)
     }
 
     // MARK: - 文字・色
@@ -107,10 +107,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     /// 範囲があればその中、なければ全体の文字を読み取ってコピーする。
     func recognizeText() {
         let source: CGImage?
-        if let region = document.region {
-            source = ImageUtils.crop(document.image, to: region)
+        if let region = shotDocument.region {
+            source = ImageUtils.crop(shotDocument.image, to: region)
         } else {
-            source = document.render()
+            source = shotDocument.render()
         }
         guard let image = source else { return }
         HUD.show("文字を読み取っています…", duration: 10)
@@ -142,7 +142,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
 
     func rotate() {
         canvas.finishTextEditing()
-        document.rotateClockwise()
+        shotDocument.rotateClockwise()
         canvas.fit()
     }
 
@@ -160,7 +160,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
             guard response == .alertFirstButtonReturn,
                   let percent = Double(field.stringValue.trimmingCharacters(in: .whitespaces)), percent > 0, percent <= 800
             else { return }
-            self.document.resize(factor: CGFloat(percent / 100))
+            self.shotDocument.resize(factor: CGFloat(percent / 100))
             self.canvas.fit()
         }
     }
@@ -168,7 +168,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     func addImageFromFile(_ placement: ImagePlacement) {
         for url in Exporter.openImagePanel() {
             guard let image = ImageUtils.load(url: url) else { continue }
-            document.addImage(image, pixelsPerPoint: ImageUtils.pixelsPerPoint(url: url), placement: placement)
+            shotDocument.addImage(image, pixelsPerPoint: ImageUtils.pixelsPerPoint(url: url), placement: placement)
         }
         canvas.contentChanged()
     }
@@ -183,21 +183,21 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
             return
         }
         let scale = first.size.width > 0 ? max(1, (CGFloat(cg.width) / first.size.width).rounded()) : 1
-        document.addImage(cg, pixelsPerPoint: scale, placement: .overlay)
+        shotDocument.addImage(cg, pixelsPerPoint: scale, placement: .overlay)
         canvas.contentChanged()
     }
 
     func setBackdrop(_ body: (inout Backdrop) -> Void) {
-        document.setBackdrop(body)
+        shotDocument.setBackdrop(body)
         canvas.contentChanged()
     }
 
     func toggleTransparentCanvas() {
-        document.commit { $0.canvasFill = $0.canvasFill == nil ? .white : nil }
+        shotDocument.commit { $0.canvasFill = $0.canvasFill == nil ? .white : nil }
     }
 
     func resetCrop() {
-        document.commit { $0.canvasRect = CGRect(x: 0, y: 0, width: self.document.image.width, height: self.document.image.height) }
+        shotDocument.commit { $0.canvasRect = CGRect(x: 0, y: 0, width: self.shotDocument.image.width, height: self.shotDocument.image.height) }
         canvas.contentChanged()
     }
 }
@@ -418,7 +418,7 @@ private struct EditorToolbar: View {
                 }
                 return NSItemProvider()
             }
-        Button { controller.copy() } label: { Label("コピー", systemImage: "doc.on.doc") }
+        Button { controller.copyImage() } label: { Label("コピー", systemImage: "doc.on.doc") }
             .help("コピー（⌘C）")
         Button { controller.save() } label: { Label("保存", systemImage: "square.and.arrow.down") }
             .help("保存（⌘S）")

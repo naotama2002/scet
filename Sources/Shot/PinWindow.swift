@@ -78,7 +78,7 @@ final class PinWindowController: NSWindowController, NSWindowDelegate {
         window?.close()
     }
 
-    func copy() {
+    func copyImage() {
         Exporter.copy(image, pixelsPerPoint: pixelsPerPoint)
         HUD.show("コピーしました")
     }
@@ -157,7 +157,7 @@ private final class PinView: NSImageView {
         }
         let c = controller
         item("編集") { c.edit() }
-        item("コピー") { c.copy() }
+        item("コピー") { c.copyImage() }
         item("保存") { c.save() }
         menu.addItem(.separator())
         item("半透明にする／戻す") { c.toggleHalfTransparent() }

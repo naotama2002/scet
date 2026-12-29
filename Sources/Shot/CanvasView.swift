@@ -750,7 +750,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         case ("-", _): zoomOut()
         case ("0", [.command]): fit()
         case ("1", [.command]): actualSize()
-        case ("c", [.command]): controller.copy()
+        case ("c", [.command]): controller.copyImage()
         case ("v", [.command]): controller.pasteImage()
         case ("z", [.command]): document.undo(); contentChanged()
         case ("z", [.command, .shift]): document.redo(); contentChanged()
@@ -765,7 +765,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
     // メニュー（編集）から来る操作。
     @objc func undo(_ sender: Any?) { document.undo(); contentChanged() }
     @objc func redo(_ sender: Any?) { document.redo(); contentChanged() }
-    @objc func copy(_ sender: Any?) { controller?.copy() }
+    @objc func copy(_ sender: Any?) { controller?.copyImage() }
     @objc func paste(_ sender: Any?) { controller?.pasteImage() }
 
     private func selectAllRegion() {
