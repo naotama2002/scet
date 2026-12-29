@@ -121,6 +121,42 @@ public struct ShotSettings: Codable, Equatable, Sendable {
     public var recentCount: Int = 20
     public var acceptURLScheme: Bool = false
 
+    enum CodingKeys: String, CodingKey {
+        case areaShortcut
+        case fullscreenShortcut
+        case windowShortcut
+        case scrollingShortcut
+        case textRecognitionShortcut
+        case delayedShortcut
+        case repeatAreaShortcut
+        case colorPickerShortcut
+        case afterCapture
+        case alsoCopyToClipboard
+        case captureOnMouseUp
+        case delaySeconds
+        case windowBackground
+        case windowBackgroundColor
+        case scrollMaxHeight
+        case showCursor
+        case saveDirectoryPath
+        case filenameTemplate
+        case imageFormat
+        case jpegQuality
+        case closeEditorAfterSave
+        case closeEditorAfterCopy
+        case sizeUnit
+        case colorFormat
+        case showMenuBarIcon
+        case thumbnailSeconds
+        case annotationColor
+        case lineWidth
+        case fontSize
+        case handDrawn
+        case ocrRemoveLineBreaks
+        case recentCount
+        case acceptURLScheme
+    }
+
     public init() {}
 
     public init(from decoder: Decoder) throws {
