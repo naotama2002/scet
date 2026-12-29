@@ -61,14 +61,18 @@ final class ScrollingCapture: ObservableObject {
                 self.content = content
                 self.display = display
                 self.tick()
-                self.timer = Timer.scheduledTimer(withTimeInterval: 0.12, repeats: true) { [weak self] _ in
-                    self?.tick()
-                }
+                self.startTimer()
                 HUD.show("ゆっくりスクロールしてください。終わったら「完了」を押します", duration: 2.5)
             } catch {
                 HUD.show("スクロール撮影を始められませんでした: \(error.localizedDescription)")
                 self.end(result: nil)
             }
+        }
+    }
+
+    private func startTimer() {
+        timer = Timer.scheduledTimer(withTimeInterval: 0.12, repeats: true) { [weak self] _ in
+            self?.tick()
         }
     }
 
