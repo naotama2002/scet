@@ -85,7 +85,7 @@ final class PinWindowController: NSWindowController, NSWindowDelegate {
 
     func save() {
         if let url = Exporter.save(image, pixelsPerPoint: pixelsPerPoint, settings: app.settings.value) {
-            HUD.show("保存しました: \(url.lastPathComponent)")
+            HUD.show("保存しました\n\(url.lastPathComponent)")
         }
     }
 

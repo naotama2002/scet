@@ -80,7 +80,7 @@ final class ThumbnailController: ObservableObject {
 
     func save() {
         if let url = Exporter.save(capture.image, pixelsPerPoint: capture.pixelsPerPoint, settings: app.settings.value) {
-            HUD.show("保存しました: \(url.lastPathComponent)")
+            HUD.show("保存しました\n\(url.lastPathComponent)")
         }
         close()
     }

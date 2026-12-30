@@ -62,7 +62,7 @@ enum Exporter {
             guard response == .OK, let url = panel.url else { return }
             let format: ImageFormat = ["jpg", "jpeg"].contains(url.pathExtension.lowercased()) ? .jpeg : .png
             if write(image, to: url, format: format, pixelsPerPoint: pixelsPerPoint, quality: settings.jpegQuality) {
-                HUD.show("保存しました: \(url.lastPathComponent)")
+                HUD.show("保存しました\n\(url.lastPathComponent)")
             }
         }
         NSApp.activate()
