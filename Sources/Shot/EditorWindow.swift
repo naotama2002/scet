@@ -220,10 +220,10 @@ struct EditorView: View {
                     .foregroundStyle(.secondary)
                 Spacer()
                 Menu(document.statusText.isEmpty ? "表示" : document.statusText) {
-                    Button("全体を表示（⌘0）") { controller.canvas.fit() }
-                    Button("実際の大きさ（⌘1）") { controller.canvas.actualSize() }
-                    Button("拡大（⌘+）") { controller.canvas.zoomIn() }
-                    Button("縮小（⌘-）") { controller.canvas.zoomOut() }
+                    Button("全体を表示（⌘1）") { controller.canvas.fit() }
+                    Button("実際の大きさ（⌘0）") { controller.canvas.actualSize() }
+                    Button("拡大（⌘+ / ⇧+）") { controller.canvas.zoomIn() }
+                    Button("縮小（⌘- / ⇧-）") { controller.canvas.zoomOut() }
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
@@ -386,7 +386,7 @@ private struct EditorToolbar: View {
                     .disabled(document.guides.isEmpty)
             }
             Section {
-                Button("文字を読み取ってコピー（⌘T）") { controller.recognizeText() }
+                Button("文字を読み取ってコピー（⌘O）") { controller.recognizeText() }
                 Button("色とコントラスト…") { controller.showColorPanel() }
                 Button("印刷…（⌘P）") { controller.printImage() }
                 Button("別名で保存…（⇧⌘S）") { controller.saveAs() }
@@ -405,7 +405,7 @@ private struct EditorToolbar: View {
             .disabled(!document.canUndo)
             .help("取り消す（⌘Z）")
         Button { controller.recognizeText() } label: { Image(systemName: "text.viewfinder") }
-            .help("文字を読み取ってコピー（⌘T）")
+            .help("文字を読み取ってコピー（⌘O）")
         Button { controller.pin() } label: { Image(systemName: "pin") }
             .help("画面に貼り付けておく（⌥⌘P）")
         Image(systemName: "hand.draw")

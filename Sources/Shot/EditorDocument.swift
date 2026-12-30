@@ -93,20 +93,20 @@ enum Tool: String, CaseIterable, Identifiable {
 
     var hint: String {
         switch self {
-        case .select: return "ドラッグで範囲 → Enter: 切り抜き　⌫: 消す　⌥⌫: 文字だけ消す　⌘T: 文字を読む　注釈はクリックで選択"
+        case .select: return "ドラッグで範囲 → Enter: 切り抜き　⌫: 消す　⌥⌫: 文字だけ消す　⌘O: 文字を読む　⌘2: 範囲を拡大　Q/W: 角を拡大"
         case .arrow: return "ドラッグで矢印。選択して中央の点を動かすと曲がります　⇧: 45度ごと"
         case .line: return "ドラッグで線　⇧: 45度ごと"
         case .rectangle, .oval: return "ドラッグで描く　⇧: 正方形・正円"
         case .text: return "クリックして入力　⌥↩: 改行　↩: 確定"
         case .pen: return "ドラッグでなぞる"
         case .highlighter: return "ドラッグで塗る"
-        case .spotlight: return "ドラッグで、目立たせたい場所以外を暗くします"
-        case .step: return "クリックで 1, 2, 3 … と番号を置きます"
+        case .spotlight: return "ドラッグで、目立たせたい場所以外を暗くします　選んで 1〜9: 暗さ"
+        case .step: return "クリックで 1, 2, 3 … と番号を置きます　選んで数字: 番号を変える"
         case .magnifier: return "拡大したい場所からドラッグ（距離が大きさ）"
         case .blur, .pixelate: return "隠したい場所をドラッグ"
         case .erase: return "消したい場所をドラッグ（周りの色で塗りつぶします）"
         case .ruler: return "色の変わり目までの距離を表示　ドラッグで大きさを測る　クリックでガイド線"
-        case .color: return "クリックで色をコピー　⇧クリックで比べる色　ドラッグで平均の色"
+        case .color: return "クリックで色をコピー（どの道具でも Tab でカーソルの下の色）　⇧クリックで比べる色　ドラッグで平均の色"
         }
     }
 
@@ -285,6 +285,7 @@ final class EditorDocument: ObservableObject {
             a.number = state.nextStepNumber
         case .spotlight:
             a.filled = filled
+            a.magnification = 5   // 暗さ（1〜9）
         default:
             break
         }

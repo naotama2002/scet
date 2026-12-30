@@ -78,7 +78,7 @@ public struct ShotSettings: Codable, Equatable, Sendable {
     public var fullscreenShortcut: KeyShortcut? = .defaultFullscreen
     public var windowShortcut: KeyShortcut?
     public var scrollingShortcut: KeyShortcut?
-    public var textRecognitionShortcut: KeyShortcut? = .defaultTextRecognition
+    public var textRecognitionShortcut: KeyShortcut?
     public var delayedShortcut: KeyShortcut?
     public var repeatAreaShortcut: KeyShortcut?
     public var colorPickerShortcut: KeyShortcut?

@@ -51,6 +51,23 @@ final class ColorMathTests: XCTestCase {
     }
 }
 
+final class ShortcutDefaultsTests: XCTestCase {
+    /// Shottr と同じ既定（全画面 ⇧⌘1、範囲 ⇧⌘2、ほかはなし）。
+    func testDefaultsMatchShottr() {
+        let s = ShotSettings()
+        XCTAssertEqual(s.fullscreenShortcut?.displayString, "⇧⌘1")
+        XCTAssertEqual(s.areaShortcut?.displayString, "⇧⌘2")
+        XCTAssertEqual(s.fullscreenShortcut?.keyCode, 18)
+        XCTAssertEqual(s.areaShortcut?.keyCode, 19)
+        XCTAssertNil(s.windowShortcut)
+        XCTAssertNil(s.scrollingShortcut)
+        XCTAssertNil(s.textRecognitionShortcut)
+        XCTAssertNil(s.delayedShortcut)
+        XCTAssertNil(s.repeatAreaShortcut)
+        XCTAssertNil(s.colorPickerShortcut)
+    }
+}
+
 final class FilenameTemplateTests: XCTestCase {
     func testTemplate() {
         var comps = DateComponents()
@@ -95,6 +112,7 @@ final class SettingsTests: XCTestCase {
         let decoded = try JSONDecoder().decode(ShotSettings.self, from: Data("{\"lineWidth\": 2}".utf8))
         XCTAssertEqual(decoded.lineWidth, 2)
         XCTAssertEqual(decoded.areaShortcut, .defaultArea)
+        XCTAssertNil(decoded.textRecognitionShortcut)
         XCTAssertEqual(decoded.afterCapture, .editor)
     }
 

@@ -27,11 +27,11 @@ public struct KeyShortcut: Codable, Equatable, Hashable, Sendable {
         return s + key
     }
 
-    /// 範囲を撮る既定（⌥⇧2）。2 のキーコードは 19。
-    /// macOS の ⌘⇧3/4/5 とぶつからないように ⌥⇧ にしている。
-    public static let defaultArea = KeyShortcut(keyCode: 19, carbonModifiers: optionFlag | shiftFlag, key: "2")
-    /// 全画面を撮る既定（⌥⇧1）。1 のキーコードは 18。
-    public static let defaultFullscreen = KeyShortcut(keyCode: 18, carbonModifiers: optionFlag | shiftFlag, key: "1")
-    /// 範囲を選んで文字をコピーする既定（⌥⇧O）。O のキーコードは 31。
-    public static let defaultTextRecognition = KeyShortcut(keyCode: 31, carbonModifiers: optionFlag | shiftFlag, key: "O")
+    // 既定は Shottr に合わせる（全画面 ⇧⌘1、範囲 ⇧⌘2。ほかは割り当てなし）。
+    // macOS の ⇧⌘3/4/5 とはぶつからない。
+
+    /// 範囲を撮る既定（⇧⌘2）。2 のキーコードは 19。
+    public static let defaultArea = KeyShortcut(keyCode: 19, carbonModifiers: commandFlag | shiftFlag, key: "2")
+    /// 全画面を撮る既定（⇧⌘1）。1 のキーコードは 18。
+    public static let defaultFullscreen = KeyShortcut(keyCode: 18, carbonModifiers: commandFlag | shiftFlag, key: "1")
 }
