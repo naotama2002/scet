@@ -10,16 +10,30 @@ enum HUD {
     static func show(_ message: String, duration: TimeInterval = 1.8) {
         let panel = self.panel ?? makePanel()
         self.panel = panel
-        let hosting = NSHostingView(rootView: HUDView(message: message))
-        panel.contentView = hosting
-        let size = hosting.fittingSize
         let screen = NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) } ?? NSScreen.main
-        if let frame = screen?.visibleFrame {
-            panel.setFrame(
-                NSRect(x: frame.midX - size.width / 2, y: frame.minY + 120, width: size.width, height: size.height),
-                display: true
-            )
-        }
+        let visible = screen?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
+
+        // 大きさは文字から自分で計算する（SwiftUI の fittingSize は複数行で大きくなりすぎることがある）。
+        let maxTextWidth = min(480, visible.width - 80)
+        let font = NSFont.systemFont(ofSize: 14, weight: .medium)
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        let measured = (message as NSString).boundingRect(
+            with: CGSize(width: maxTextWidth, height: 10_000),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [.font: font, .paragraphStyle: paragraph]
+        )
+        let textSize = CGSize(width: ceil(measured.width) + 2, height: ceil(measured.height))
+        let size = CGSize(width: textSize.width + 36 + 12, height: textSize.height + 22 + 12)
+
+        let hosting = NSHostingView(rootView: HUDView(message: message, textSize: textSize))
+        hosting.sizingOptions = []   // 窓の大きさはこちらで決める
+        panel.contentView = hosting
+        // 画面の下のほう、中央。はみ出さないように画面の内側へ収める。
+        var origin = CGPoint(x: visible.midX - size.width / 2, y: visible.minY + 120)
+        origin.x = min(max(origin.x, visible.minX + 8), visible.maxX - size.width - 8)
+        origin.y = min(max(origin.y, visible.minY + 8), visible.maxY - size.height - 8)
+        panel.setFrame(CGRect(origin: origin, size: size), display: true)
         panel.orderFrontRegardless()
 
         hideWork?.cancel()
@@ -55,16 +69,16 @@ enum HUD {
 
 private struct HUDView: View {
     let message: String
+    let textSize: CGSize
 
     var body: some View {
         Text(message)
             .font(.system(size: 14, weight: .medium))
             .multilineTextAlignment(.center)
+            .frame(width: textSize.width, height: textSize.height)
             .padding(.horizontal, 18)
             .padding(.vertical, 11)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22))
-            .frame(maxWidth: 520)
-            .fixedSize(horizontal: false, vertical: true)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
             .padding(6)
     }
 }

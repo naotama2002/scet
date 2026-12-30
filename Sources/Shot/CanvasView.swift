@@ -37,6 +37,9 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         self.document = document
         super.init(frame: .zero)
         wantsLayer = true
+        // macOS 14 からビューは既定で枠の外にも描けるので、拡大したとき道具の欄に重ならないよう切り取る。
+        clipsToBounds = true
+        layer?.masksToBounds = true
         document.onChange = { [weak self] in self?.needsDisplay = true }
     }
 
