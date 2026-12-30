@@ -181,7 +181,7 @@ final class CaptureCoordinator {
             HUD.show("コピーしました")
         case .save:
             if let url = Exporter.save(result.image, pixelsPerPoint: result.pixelsPerPoint, settings: s) {
-                HUD.show("保存しました: \(url.lastPathComponent)")
+                HUD.show("保存しました\n\(url.lastPathComponent)")
             }
         }
     }

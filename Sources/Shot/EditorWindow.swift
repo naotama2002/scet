@@ -69,13 +69,16 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         guard let image = rendered() else { return }
         Exporter.copy(image, pixelsPerPoint: shotDocument.outputPixelsPerPoint)
         HUD.show("コピーしました")
+        shotDocument.flash(.copied)
         if settings.closeEditorAfterCopy { window?.close() }
     }
 
     func save() {
         guard let image = rendered() else { return }
         if let url = Exporter.save(image, pixelsPerPoint: shotDocument.outputPixelsPerPoint, settings: settings) {
-            HUD.show("保存しました: \(url.lastPathComponent)")
+            // コピーと同じ形で知らせる（ファイル名は2行目）。
+            HUD.show("保存しました\n\(url.lastPathComponent)")
+            shotDocument.flash(.saved)
             if settings.closeEditorAfterSave { window?.close() }
         }
     }
@@ -258,6 +261,8 @@ private struct EditorToolbar: View {
 
     var body: some View {
         HStack(spacing: 4) {
+            saveCopyButtons
+            Divider().frame(height: 20)
             ForEach(mainTools + moreTools) { tool in
                 ToolButton(tool: tool, selected: document.tool == tool) {
                     document.tool = tool
@@ -418,10 +423,23 @@ private struct EditorToolbar: View {
                 }
                 return NSItemProvider()
             }
-        Button { controller.copyImage() } label: { Label("コピー", systemImage: "doc.on.doc") }
-            .help("コピー（⌘C）")
-        Button { controller.save() } label: { Label("保存", systemImage: "square.and.arrow.down") }
-            .help("保存（⌘S）")
+    }
+
+    /// 左端の保存・コピー。押したあと少しの間チェックマークに変わる。
+    @ViewBuilder
+    private var saveCopyButtons: some View {
+        Button { controller.save() } label: {
+            Label(document.flashing == .saved ? "保存しました" : "保存",
+                  systemImage: document.flashing == .saved ? "checkmark.circle.fill" : "square.and.arrow.down")
+        }
+        .foregroundStyle(document.flashing == .saved ? Color.green : Color.primary)
+        .help("保存（⌘S）")
+        Button { controller.copyImage() } label: {
+            Label(document.flashing == .copied ? "コピーしました" : "コピー",
+                  systemImage: document.flashing == .copied ? "checkmark.circle.fill" : "doc.on.doc")
+        }
+        .foregroundStyle(document.flashing == .copied ? Color.green : Color.primary)
+        .help("コピー（⌘C）")
     }
 }
 

@@ -155,6 +155,23 @@ final class EditorDocument: ObservableObject {
     @Published var filled = false
     @Published var handDrawn: Bool
 
+    /// 保存・コピーしたことを、ボタンに少しの間だけ出す。
+    enum Flash: Equatable {
+        case saved
+        case copied
+    }
+
+    @Published private(set) var flashing: Flash?
+    private var flashWork: DispatchWorkItem?
+
+    func flash(_ kind: Flash) {
+        flashWork?.cancel()
+        flashing = kind
+        let work = DispatchWorkItem { [weak self] in self?.flashing = nil }
+        flashWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8, execute: work)
+    }
+
     @Published private(set) var canUndo = false
     @Published private(set) var canRedo = false
     @Published var statusText = ""
