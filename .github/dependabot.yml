@@ -1,0 +1,21 @@
+# Dependabot の設定。
+# 設定項目の一覧: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+#
+# このリポジトリは外部パッケージを使わない方針 (Package.swift に dependencies を書かない) なので、
+# 更新を見張る対象は GitHub Actions だけ。swift / npm / docker は対象のファイルがないため入れない。
+#
+# github-actions: major bump (actions/checkout v4 -> v7 など) が常態で、
+#      lockfile も触らないため major も含めてまとめて 1 PR にする。
+#      Action はコミットのハッシュで固定しているが、Dependabot はハッシュと
+#      横の "# vX.Y.Z" のコメントをあわせて書き換えてくれる。
+
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
